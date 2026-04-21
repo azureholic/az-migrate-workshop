@@ -277,7 +277,35 @@ Write-Host "  Range: $StartRange - $EndRange"
 Write-Host "  Subnet: $SubnetMask"
 Write-Host "  Gateway: $GatewayIP"
 Write-Host "  DNS: $DnsServer"
+
+# ----------------------------------------------------------
+# Clean any stale reservations/leases for the static IPs used
+# by the nested VMs. The actual reservations are (re)created
+# by the per-VM create scripts once Hyper-V allocates the MAC:
+#   - az-migrate  : 192.168.100.10
+#   - ADDS (DC01) : 192.168.100.20
+#   - webapp-vm   : 192.168.100.30
+#   - ubuntu-vm   : 192.168.100.40
+# ----------------------------------------------------------
+Write-Host "`nCleaning stale DHCP reservations/leases for fixed IPs (.10/.20/.30/.40)..."
+$staticIps = @('192.168.100.10','192.168.100.20','192.168.100.30','192.168.100.40')
+foreach ($ip in $staticIps) {
+    Get-DhcpServerv4Reservation -ScopeId $ScopeId -ErrorAction SilentlyContinue |
+        Where-Object { $_.IPAddress -eq $ip } |
+        ForEach-Object {
+            Write-Host "  Removing stale reservation $($_.IPAddress) ($($_.Name))"
+            Remove-DhcpServerv4Reservation -ScopeId $ScopeId -IPAddress $_.IPAddress -ErrorAction SilentlyContinue
+        }
+    Get-DhcpServerv4Lease -ScopeId $ScopeId -ErrorAction SilentlyContinue |
+        Where-Object { $_.IPAddress -eq $ip } |
+        ForEach-Object {
+            Write-Host "  Removing stale lease $($_.IPAddress) ($($_.HostName))"
+            Remove-DhcpServerv4Lease -ScopeId $ScopeId -IPAddress $_.IPAddress -ErrorAction SilentlyContinue
+        }
+}
+
 Write-Host "`nNested VMs will automatically receive IP addresses via DHCP"
+Write-Host "Per-VM create scripts will add reservations for fixed IPs"
 '@
 
 try {
