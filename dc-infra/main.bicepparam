@@ -1,7 +1,7 @@
 using './main.bicep'
 
 param resourceGroupName = 'rg-migrate-ws'
-param location = 'swedencentral'
+param location = 'westeurope'
 // this is used to connect to the Datacenter VM
 // when you run tunnel-dc.ps1 use these credentials
 param adminUsername = 'azureuser'

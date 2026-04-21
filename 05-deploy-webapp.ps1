@@ -91,5 +91,5 @@ Write-Host "The Ubuntu webapp VM is now installing from the autoinstall ISO" -Fo
 Write-Host "Installation takes approximately 10-15 minutes" -ForegroundColor Cyan
 Write-Host "`nVM Details:" -ForegroundColor Yellow
 Write-Host "  Name: webapp-vm" -ForegroundColor Gray
-Write-Host "  Expected IP: 192.168.100.12 (via DHCP)" -ForegroundColor Gray
+Write-Host "  Expected IP: 192.168.100.30 (via DHCP reservation)" -ForegroundColor Gray
 Write-Host ""
